@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mohammedosamases-cloud.github.io/hesaby-kam/sitemap.xml
