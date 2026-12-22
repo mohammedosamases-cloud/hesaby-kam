@@ -14,7 +14,12 @@
 <meta property="og:description" content="احسبلي الفاتورة وقسّمها في ثواني مع حسابي كام: صوّر الإيصال، ضيف أسماء الأصحاب، وكل واحد يختار طلبه، ويطلع نصيب كل شخص في قسمة الفاتورة. حساب الفاتورة بالمشاركة، وتقسيم حساب المطعم بالضريبة والخدمة والتوصيل.">
 <meta property="og:url" content="https://mohammedosamases-cloud.github.io/hesaby-kam/">
 <meta property="og:locale" content="ar_EG">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://mohammedosamases-cloud.github.io/hesaby-kam/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="حسابي كام: احسبلي الفاتورة وقسّمها بين الأصحاب">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mohammedosamases-cloud.github.io/hesaby-kam/og-image.png">
 <meta name="twitter:title" content="حسابي كام | احسبلي الفاتورة وقسّمها">
 <meta name="twitter:description" content="احسبلي الفاتورة وقسّمها في ثواني مع حسابي كام: صوّر الإيصال، ضيف أسماء الأصحاب، وكل واحد يختار طلبه، ويطلع نصيب كل شخص في قسمة الفاتورة. حساب الفاتورة بالمشاركة، وتقسيم حساب المطعم بالضريبة والخدمة والتوصيل.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -66,6 +71,10 @@ main{animation:enter .6s ease-out 1.9s both}
 #faq .a{padding:0 2px 14px}
 #faq .a p{margin:0;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){#faq details::details-content{transition:none}#faq summary::after{transition:none}}
+.share{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none;line-height:1.2}
+.share:hover,.share:focus-visible{color:var(--ink);border-color:var(--ink)}
+.share svg{width:15px;height:15px;flex:0 0 auto}
+.share.all{display:flex;width:100%;justify-content:center;margin-top:12px;padding:11px;border-radius:10px;font-size:15px}
 </style>
 </head>
 <body>
@@ -98,6 +107,9 @@ const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.'));return n>0?n:0};
 const money=c=>(c/100).toFixed(2)+' ج';
+const SITE='https://mohammedosamases-cloud.github.io/hesaby-kam/';
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const WA_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2a8.8 8.8 0 0 0-7.5 13.4L3.2 21l4.5-1.2A8.8 8.8 0 1 0 12 3.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>';
 const cents=n=>Math.round(n*100);
 
 async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
@@ -149,9 +161,12 @@ function render(){
     S.units.forEach(u=>{const b=[...u.by];split(u.c,b.map(()=>1)).forEach((c,j)=>{own[b[j]]+=c;list[b[j]].push(u.name+(b.length>1?' (مشترك)':''))})});
     const del=split(cents(S.del),own.map(v=>v?1:0)),left=S.units.filter(u=>!u.by.size),w=[...own,left.reduce((a,u)=>a+u.c,0)],ex=split(cents(S.extra),w),sub=w.reduce((a,b)=>a+b,0),ds=split(Math.min(cents(S.disc),sub),w);
     let all=0;h='';
-    S.people.forEach((p,k)=>{const t=own[k]+del[k]+ex[k]-ds[k];all+=t;h+=`<h2>${esc(p)}</h2><p>${list[k].map(esc).join('، ')||'مطلبش حاجة'}</p><p>طلبه ${money(own[k])}${del[k]?'، توصيل '+money(del[k]):''}${ex[k]?'، ضريبة وخدمة '+money(ex[k]):''}${ds[k]?'، خصم '+money(ds[k]):''}</p><div class="total"><span>عليه</span><span>${money(t)}</span></div>`});
+    const rows=[];
+    S.people.forEach((p,k)=>{const t=own[k]+del[k]+ex[k]-ds[k];all+=t;rows.push({n:p,t});const msg=`نصيب ${p} ${money(t)} من فاتورة المطعم. احسب نصيبك إنت كمان: ${SITE}`;h+=`<h2>${esc(p)}</h2><p>${list[k].map(esc).join('، ')||'مطلبش حاجة'}</p><p>طلبه ${money(own[k])}${del[k]?'، توصيل '+money(del[k]):''}${ex[k]?'، ضريبة وخدمة '+money(ex[k]):''}${ds[k]?'، خصم '+money(ds[k]):''}</p><div class="total"><span>عليه</span><span>${money(t)}</span></div><a class="share" href="${wa(msg)}" target="_blank" rel="noopener">${WA_ICON}شارك على واتساب</a>`});
     h+=`<h2>${left.length?'المطلوب من الأسماء':'إجمالي الفاتورة'}: ${money(all)}</h2>`;
     if(left.length)h+=`<p>محدش اختار: ${left.map(u=>esc(u.name)).join('، ')}. قيمتهم ${money(w[n]+ex[n]-ds[n])} بالضريبة والخصم لو موجودين، ومش محسوبة على حد.</p>`;
+    const sum='فاتورة المطعم: '+rows.map(r=>r.n+' '+money(r.t)).join('، ')+'. الإجمالي '+money(all)+'. احسب نصيبك إنت كمان: '+SITE;
+    h+=`<a class="share all" href="${wa(sum)}" target="_blank" rel="noopener">${WA_ICON}ابعت الحساب كله على واتساب</a>`;
     h+=`<button data-a="prev">عدّل الاختيارات</button><button class="main" data-a="reset">فاتورة جديدة</button>`;
   }
   if(S.msg)h+=`<div class="err" role="alert">${S.msg}</div>`;
